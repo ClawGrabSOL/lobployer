@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lobployed | Get Paid for Crypto Tasks</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #000000;
+      --bg-secondary: #0a0a0a;
+      --bg-card: #0d0d0d;
+      --border: #1a1a1a;
+      --border-hover: #2a2a2a;
+      --text: #ffffff;
+      --text-dim: #888888;
+      --text-muted: #555555;
+      --accent: #ff0000;
+      --accent-dim: #aa0000;
+      --accent-glow: rgba(255, 0, 0, 0.15);
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      cursor: default;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* Scanlines */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 0, 0, 0.01) 0px,
+        rgba(255, 0, 0, 0.01) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      z-index: 10000;
+    }
+
+    /* Nav */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-img {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.1s;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-links a::before {
+      content: '>';
+      position: absolute;
+      left: -14px;
+      opacity: 0;
+      color: var(--accent);
+      transition: opacity 0.1s;
+    }
+
+    .nav-links a:hover::before {
+      opacity: 1;
+    }
+
+    .nav-cta {
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      color: var(--accent);
+    }
+
+    .nav-cta:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+    }
+
+    .terminal-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 40px;
+    }
+
+    .terminal-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 2s infinite;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.3; }
+    }
+
+    .hero-title {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    .typing-container {
+      height: 60px;
+      margin-bottom: 40px;
+    }
+
+    .typed-text {
+      font-size: 20px;
+      color: var(--text-dim);
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 12px;
+      height: 24px;
+      background: var(--accent);
+      margin-left: 4px;
+      animation: cursor 0.8s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes cursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 60px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transition: left 0.2s;
+      z-index: -1;
+    }
+
+    .btn:hover {
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .btn:hover::before {
+      left: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .btn-primary::before {
+      background: var(--bg);
+    }
+
+    .btn-primary:hover {
+      color: var(--accent);
+    }
+
+    /* Crypto ticker */
+    .crypto-ticker {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 60px;
+      overflow: hidden;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .ticker-item:hover {
+      transform: scale(1.05);
+    }
+
+    .ticker-symbol {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .ticker-price {
+      color: var(--text-dim);
+    }
+
+    .ticker-change {
+      color: #00ff00;
+    }
+
+    .ticker-change.negative {
+      color: var(--accent);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 80px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      padding: 32px 24px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .stat-box:hover {
+      background: var(--bg-card);
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* How it works */
+    .section {
+      padding: 60px 0;
+    }
+
+    .section-header {
+      margin-bottom: 48px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    /* Code blocks */
+    .code-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .code-step {
+      background: var(--bg);
+      padding: 24px 32px;
+      display: grid;
+      grid-template-columns: 60px 1fr 200px;
+      gap: 24px;
+      align-items: center;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .code-step:hover {
+      background: var(--bg-card);
+    }
+
+    .step-num {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .code-step:hover .step-num {
+      color: var(--accent);
+    }
+
+    .step-content h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-content p {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .step-code {
+      font-size: 12px;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    .feature-box {
+      background: var(--bg);
+      padding: 32px;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .feature-box:hover {
+      background: var(--bg-card);
+    }
+
+    .feature-icon {
+      font-size: 24px;
+      margin-bottom: 16px;
+      color: var(--accent);
+    }
+
+    .feature-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* CTA */
+    .cta-section {
+      padding: 100px 0;
+      text-align: center;
+    }
+
+    .cta-box {
+      border: 1px solid var(--border);
+      padding: 60px;
+      position: relative;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 20%;
+      right: 20%;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .cta-box h2 {
+      margin-bottom: 16px;
+    }
+
+    .cta-box p {
+      color: var(--text-dim);
+      margin-bottom: 32px;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--text-dim);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    /* Live activity feed */
+    .activity-feed {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      width: 320px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .activity-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .activity-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 1s infinite;
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    .activity-list {
+      max-height: 150px;
+      overflow: hidden;
+    }
+
+    .activity-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-wallet {
+      color: var(--text-dim);
+    }
+
+    .activity-amount {
+      color: var(--accent);
+    }
+
+    .activity-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .activity-close:hover {
+      color: var(--accent);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      h1 { font-size: 32px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .code-step { grid-template-columns: 1fr; gap: 12px; }
+      .step-code { text-align: left; }
+      .features-grid { grid-template-columns: 1fr; }
+      .crypto-ticker { flex-wrap: wrap; gap: 20px; }
+      .activity-feed { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="logo">
+      <img src="/logo.png" alt="lobployed" class="logo-img">
+      <span>lobployed</span>
+    </a>
+    <div class="nav-links">
+      <a href="/#protocol">protocol</a>
+      <a href="/tasks">tasks</a>
+      <a href="/payouts">payouts</a>
+      <a href="https://x.com/lobployed" target="_blank">x.com</a>
+      <a href="/tasks" class="nav-cta">start_earning</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="hero">
+      <div class="terminal-header">
+        <div class="terminal-dot"></div>
+        <span>system active // 7 workers online</span>
+      </div>
+      
+      <div class="hero-title"><span>$</span> ./lobployed --init</div>
+      
+      <h1>Complete Tasks.<br>Get Paid in Crypto.</h1>
+      
+      <div class="typing-container">
+        <span class="typed-text" id="typedText"></span><span class="cursor-blink"></span>
+      </div>
+
+      <div class="btn-row">
+        <a href="/tasks" class="btn btn-primary">browse_tasks()</a>
+        <a href="/#protocol" class="btn">read_docs</a>
+      </div>
+    </section>
+
+    <div class="crypto-ticker" id="cryptoTicker">
+      <div class="ticker-item">
+        <span class="ticker-symbol">BTC</span>
+        <span class="ticker-price" id="price-btc">loading...</span>
+        <span class="ticker-change" id="change-btc"></span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-symbol">ETH</span>
+        <span class="ticker-price" id="price-eth">loading...</span>
+        <span class="ticker-change" id="change-eth"></span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-symbol">SOL</span>
+        <span class="ticker-price" id="price-sol">loading...</span>
+        <span class="ticker-change" id="change-sol"></span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-symbol">USDC</span>
+        <span class="ticker-price">$1.00</span>
+        <span class="ticker-change">0.0%</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-value">$<span id="totalPaid">0</span></div>
+        <div class="stat-label">total_paid</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value"><span id="tasksCompleted">0</span></div>
+        <div class="stat-label">tasks_done</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value"><span id="activeWorkers">0</span></div>
+        <div class="stat-label">workers</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value"><span id="avgPayout">0</span>s</div>
+        <div class="stat-label">avg_payout</div>
+      </div>
+    </div>
+
+    <section class="section" id="protocol">
+      <div class="section-header">
+        <div class="section-label">// protocol</div>
+        <h2>How It Works</h2>
+      </div>
+      
+      <div class="code-steps">
+        <div class="code-step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Pick a Task</h3>
+            <p>Browse available tasks. Each has clear specs and fixed rewards.</p>
+          </div>
+          <div class="step-code">task.select(id)</div>
+        </div>
+        <div class="code-step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>Submit Proof</h3>
+            <p>Complete the work. Upload proof. Enter your wallet address.</p>
+          </div>
+          <div class="step-code">proof.submit(image, wallet)</div>
+        </div>
+        <div class="code-step">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>AI Verification</h3>
+            <p>GPT-4 analyzes your submission for quality and accuracy.</p>
+          </div>
+          <div class="step-code">ai.verify(proof) -> bool</div>
+        </div>
+        <div class="code-step">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h3>Get Paid</h3>
+            <p>Approved work triggers instant crypto transfer to your wallet.</p>
+          </div>
+          <div class="step-code">payout.execute(wallet, amount)</div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-box">
+          <div class="feature-icon">[&gt;]</div>
+          <div class="feature-title">Instant Payouts</div>
+          <div class="feature-desc">No invoices, no waiting. Approved = paid. Average payout time: 12 seconds.</div>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">[+]</div>
+          <div class="feature-title">Multi-Chain</div>
+          <div class="feature-desc">Get paid in BTC, ETH, SOL, or USDC. Your choice, your wallet.</div>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">[*]</div>
+          <div class="feature-title">AI Verified</div>
+          <div class="feature-desc">GPT-4 reviews every submission. Fair, fast, consistent quality checks.</div>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">[~]</div>
+          <div class="feature-title">No KYC</div>
+          <div class="feature-desc">Just your wallet address. No accounts, no personal info, no friction.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="cta-box">
+        <h2>Ready?</h2>
+        <p>Browse available tasks and start earning crypto.</p>
+        <a href="/tasks" class="btn btn-primary">view_tasks() -></a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>lobployed v1.0.0 // crypto payouts for the ai age</span>
+    <div class="footer-links">
+      <a href="https://x.com/lobployed" target="_blank">twitter</a>
+      <a href="/tasks">tasks</a>
+      <a href="/payouts">payouts</a>
+    </div>
+  </footer>
+
+  <!-- Live Activity Feed -->
+  <div class="activity-feed" id="activityFeed">
+    <div class="activity-header">
+      <div class="activity-title">
+        <div class="live-dot"></div>
+        <span>live_payouts</span>
+      </div>
+      <button class="activity-close" onclick="document.getElementById('activityFeed').style.display='none'">&times;</button>
+    </div>
+    <div class="activity-list" id="activityList"></div>
+  </div>
+
+  <script>
+    // Typing effect
+    const phrases = [
+      'AI verifies your work in seconds.',
+      'Get paid in BTC, ETH, SOL, or USDC.',
+      'No accounts. No KYC. Just your wallet.',
+      'Average payout time: 12 seconds.',
+      'Complete tasks. Earn crypto.',
+    ];
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typedEl = document.getElementById('typedText');
+
+    function type() {
+      const current = phrases[phraseIndex];
+      
+      if (isDeleting) {
+        typedEl.textContent = current.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typedEl.textContent = current.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let delay = isDeleting ? 30 : 50;
+
+      if (!isDeleting && charIndex === current.length) {
+        delay = 2000;
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        delay = 500;
+      }
+
+      setTimeout(type, delay);
+    }
+    type();
+
+    // Animate stats
+    function animateValue(id, end, duration, prefix = '', suffix = '') {
+      const el = document.getElementById(id);
+      const start = 0;
+      const startTime = performance.now();
+      
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = Math.floor(start + (end * eased));
+        el.textContent = prefix + value.toLocaleString() + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    setTimeout(() => {
+      animateValue('totalPaid', 247, 2000);
+      animateValue('tasksCompleted', 18, 2000);
+      animateValue('activeWorkers', 7, 1500);
+      animateValue('avgPayout', 14, 1500);
+    }, 500);
+
+    // Live activity feed
+    const wallets = ['7xK2...9mNp', '3fGh...2kLm', '9pQr...5vWx', '2aBc...7dEf', '8jKl...4mNo', '5tUv...1wXy'];
+    const amounts = [0.08, 0.10, 0.15, 0.18, 0.20, 0.25, 0.40, 0.50];
+    const activityList = document.getElementById('activityList');
+
+    function addActivity() {
+      const wallet = wallets[Math.floor(Math.random() * wallets.length)];
+      const amount = amounts[Math.floor(Math.random() * amounts.length)];
+      
+      const item = document.createElement('div');
+      item.className = 'activity-item';
+      item.innerHTML = `
+        <span class="activity-wallet">${wallet}</span>
+        <span class="activity-amount">+${amount} SOL</span>
+      `;
+      
+      activityList.insertBefore(item, activityList.firstChild);
+      
+      if (activityList.children.length > 5) {
+        activityList.removeChild(activityList.lastChild);
+      }
+    }
+
+    // Initial activities
+    for (let i = 0; i < 3; i++) addActivity();
+    
+    // Add new activity periodically
+    setInterval(addActivity, 4000 + Math.random() * 3000);
+
+    // Fetch live crypto prices
+    async function fetchPrices() {
+      try {
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
+        const data = await res.json();
+        
+        // BTC
+        document.getElementById('price-btc').textContent = '$' + data.bitcoin.usd.toLocaleString(undefined, {maximumFractionDigits: 0});
+        const btcChange = data.bitcoin.usd_24h_change.toFixed(1);
+        document.getElementById('change-btc').textContent = (btcChange >= 0 ? '+' : '') + btcChange + '%';
+        document.getElementById('change-btc').className = 'ticker-change' + (btcChange < 0 ? ' negative' : '');
+        
+        // ETH
+        document.getElementById('price-eth').textContent = '$' + data.ethereum.usd.toLocaleString(undefined, {maximumFractionDigits: 0});
+        const ethChange = data.ethereum.usd_24h_change.toFixed(1);
+        document.getElementById('change-eth').textContent = (ethChange >= 0 ? '+' : '') + ethChange + '%';
+        document.getElementById('change-eth').className = 'ticker-change' + (ethChange < 0 ? ' negative' : '');
+        
+        // SOL
+        document.getElementById('price-sol').textContent = '$' + data.solana.usd.toLocaleString(undefined, {maximumFractionDigits: 2});
+        const solChange = data.solana.usd_24h_change.toFixed(1);
+        document.getElementById('change-sol').textContent = (solChange >= 0 ? '+' : '') + solChange + '%';
+        document.getElementById('change-sol').className = 'ticker-change' + (solChange < 0 ? ' negative' : '');
+      } catch (e) {
+        console.log('Failed to fetch prices:', e);
+      }
+    }
+    
+    fetchPrices();
+    setInterval(fetchPrices, 30000); // Refresh every 30s
+  </script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks | lobployed</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #000000;
+      --bg-card: #0d0d0d;
+      --border: #1a1a1a;
+      --border-hover: #2a2a2a;
+      --text: #ffffff;
+      --text-dim: #888888;
+      --text-muted: #555555;
+      --accent: #ff0000;
+      --accent-dim: #aa0000;
+      --green: #00ff00;
+      --yellow: #ffaa00;
+    }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(255,0,0,0.01) 0px, rgba(255,0,0,0.01) 1px, transparent 1px, transparent 2px);
+      z-index: 10000;
+    }
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+    .logo {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-img { width: 28px; height: 28px; }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.1s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a.active { color: var(--accent); }
+
+    .wallet-btn {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .wallet-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .wallet-btn.connected {
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .wallet-btn.connected:hover {
+      background: var(--green);
+      color: var(--bg);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .page-header {
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .page-header p span { color: var(--accent); }
+    .task-count {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+    }
+
+    .task-row {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .task-row:last-child { border-bottom: none; }
+    .task-row:hover { background: var(--bg-card); }
+    .task-row.expanded { background: var(--bg-card); }
+
+    .task-header {
+      display: grid;
+      grid-template-columns: 60px 1fr 100px 80px;
+      align-items: center;
+      padding: 20px 24px;
+      gap: 20px;
+    }
+
+    .task-id {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+    }
+
+    .difficulty {
+      padding: 3px 8px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid;
+    }
+    .difficulty.easy { border-color: var(--green); color: var(--green); }
+    .difficulty.medium { border-color: var(--yellow); color: var(--yellow); }
+    .difficulty.hard { border-color: var(--accent); color: var(--accent); }
+
+    .task-reward {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--accent);
+    }
+
+    .task-expand {
+      display: none;
+      padding: 0 24px 24px;
+      border-top: 1px solid var(--border);
+      margin-top: -1px;
+    }
+    .task-row.expanded .task-expand { display: block; }
+
+    .task-desc {
+      color: var(--text-dim);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .submit-form {
+      padding-top: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.1s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-group textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .file-drop {
+      border: 1px dashed var(--border);
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .file-drop:hover {
+      border-color: var(--accent);
+      background: rgba(255,0,0,0.02);
+    }
+    .file-drop.dragover {
+      border-color: var(--accent);
+      background: rgba(255,0,0,0.05);
+    }
+    .file-drop.has-file {
+      border-color: var(--green);
+      border-style: solid;
+    }
+    .file-drop input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .file-drop-text {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+    .file-drop-text strong { color: var(--text); }
+    .file-name {
+      color: var(--green);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .file-preview {
+      max-width: 200px;
+      max-height: 150px;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .wallet-input-group {
+      position: relative;
+    }
+    .wallet-input-group input {
+      padding-right: 100px;
+    }
+    .paste-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 4px 10px;
+      font-size: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .paste-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s;
+      width: 100%;
+    }
+    .btn:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Processing overlay */
+    .processing-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 10001;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .processing-overlay.active {
+      display: flex;
+    }
+    .processing-spinner {
+      width: 60px;
+      height: 60px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .processing-text {
+      font-size: 18px;
+      text-align: center;
+    }
+    .processing-subtext {
+      color: var(--text-dim);
+      font-size: 13px;
+      text-align: center;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+    .processing-warning {
+      color: var(--accent);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .processing-timer {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      font-size: 12px;
+      display: none;
+      border: 1px solid;
+    }
+    .result-box.success {
+      border-color: var(--green);
+      color: var(--green);
+      display: block;
+    }
+    .result-box.error {
+      border-color: var(--accent);
+      color: var(--accent);
+      display: block;
+    }
+    .result-box a {
+      color: inherit;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 64px;
+    }
+
+    /* Success modal */
+    .success-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 10002;
+      justify-content: center;
+      align-items: center;
+    }
+    .success-modal.active {
+      display: flex;
+    }
+    .success-content {
+      border: 1px solid var(--green);
+      padding: 48px;
+      max-width: 500px;
+      text-align: center;
+    }
+    .success-icon {
+      font-size: 48px;
+      color: var(--green);
+      margin-bottom: 24px;
+    }
+    .success-content h2 {
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+    .success-content p {
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .success-details {
+      background: var(--bg-card);
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .success-details div {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .success-details div:last-child {
+      border-bottom: none;
+    }
+    .success-details .label {
+      color: var(--text-muted);
+    }
+    .success-details .value {
+      color: var(--green);
+    }
+    .tx-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+    }
+    .tx-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .container { padding: 24px 16px; }
+      .task-header { grid-template-columns: 1fr; gap: 12px; }
+      .task-reward { text-align: left; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="logo"><img src="/logo.png" alt="lobployed" class="logo-img">lobployed</a>
+    <div class="nav-links">
+      <a href="/">home</a>
+      <a href="/tasks" class="active">tasks</a>
+      <a href="/payouts">payouts</a>
+      <button class="wallet-btn" id="walletBtn" onclick="connectWallet()">connect_wallet</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>available_tasks</h1>
+        <p><span>$</span> ls -la /tasks</p>
+      </div>
+      <div class="task-count" id="taskCount">loading...</div>
+    </div>
+
+    <div class="tasks-list" id="tasksList">
+      <div style="padding: 48px; text-align: center; color: var(--text-muted);">loading tasks...</div>
+    </div>
+  </div>
+
+  <!-- Processing Overlay -->
+  <div class="processing-overlay" id="processingOverlay">
+    <div class="processing-spinner"></div>
+    <div class="processing-text">Verifying your submission...</div>
+    <div class="processing-timer" id="processingTimer">3:00</div>
+    <div class="processing-subtext">
+      Our AI is analyzing your proof of work.<br>
+      This typically takes 3-5 minutes.
+    </div>
+    <div class="processing-warning">
+      <span>⚠</span>
+      <span>DO NOT close this tab or refresh the page</span>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="success-modal" id="successModal">
+    <div class="success-content">
+      <div class="success-icon">✓</div>
+      <h2>TASK APPROVED</h2>
+      <p id="successReason">Your submission has been verified and approved.</p>
+      <div class="success-details">
+        <div>
+          <span class="label">reward</span>
+          <span class="value" id="successReward">0.00 SOL</span>
+        </div>
+        <div>
+          <span class="label">wallet</span>
+          <span class="value" id="successWallet">...</span>
+        </div>
+        <div>
+          <span class="label">status</span>
+          <span class="value">PAID</span>
+        </div>
+      </div>
+      <a href="#" class="tx-link" id="successTxLink" target="_blank">view transaction on solscan →</a>
+      <br><br>
+      <button class="btn" onclick="closeSuccessModal()">close</button>
+    </div>
+  </div>
+
+  <footer>lobployed // crypto payouts for the ai age</footer>
+
+  <script>
+    let tasks = [];
+    let connectedWallet = null;
+
+    // Wallet connection
+    async function connectWallet() {
+      const btn = document.getElementById('walletBtn');
+      
+      if (connectedWallet) {
+        connectedWallet = null;
+        btn.textContent = 'connect_wallet';
+        btn.classList.remove('connected');
+        return;
+      }
+
+      // Check for Phantom
+      if (window.solana && window.solana.isPhantom) {
+        try {
+          const resp = await window.solana.connect();
+          connectedWallet = resp.publicKey.toString();
+          btn.textContent = connectedWallet.slice(0, 4) + '...' + connectedWallet.slice(-4);
+          btn.classList.add('connected');
+          
+          // Auto-fill wallet fields
+          document.querySelectorAll('input[name="wallet"]').forEach(input => {
+            if (!input.value) input.value = connectedWallet;
+          });
+        } catch (err) {
+          console.log('Wallet connection failed:', err);
+        }
+      } else {
+        // Prompt to install Phantom
+        window.open('https://phantom.app/', '_blank');
+      }
+    }
+
+    // Check if wallet is already connected
+    async function checkWallet() {
+      if (window.solana && window.solana.isPhantom && window.solana.isConnected) {
+        try {
+          const resp = await window.solana.connect({ onlyIfTrusted: true });
+          connectedWallet = resp.publicKey.toString();
+          const btn = document.getElementById('walletBtn');
+          btn.textContent = connectedWallet.slice(0, 4) + '...' + connectedWallet.slice(-4);
+          btn.classList.add('connected');
+        } catch (err) {}
+      }
+    }
+
+    async function loadTasks() {
+      try {
+        const res = await fetch('/api/jobs');
+        tasks = await res.json();
+        document.getElementById('taskCount').textContent = `${tasks.length} tasks available`;
+        renderTasks();
+      } catch (e) {
+        document.getElementById('tasksList').innerHTML = '<div style="padding:48px;text-align:center;color:var(--accent);">error: failed to load tasks</div>';
+      }
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasksList');
+      list.innerHTML = tasks.map((task, i) => `
+        <div class="task-row" data-id="${task.id}">
+          <div class="task-header" onclick="toggleTask(${task.id})">
+            <div class="task-id">#${String(task.id).padStart(3, '0')}</div>
+            <div>
+              <div class="task-title">${task.title}</div>
+              <div class="task-meta">
+                <span class="difficulty ${task.difficulty.toLowerCase()}">${task.difficulty}</span>
+                <span style="color: var(--text-muted);">${task.timeEstimate}</span>
+              </div>
+            </div>
+            <div></div>
+            <div class="task-reward">${task.reward} SOL</div>
+          </div>
+          <div class="task-expand">
+            <div class="task-desc">${task.description}</div>
+            <form class="submit-form" onsubmit="submitTask(event, ${task.id})">
+              <div class="form-group full">
+                <label>proof_image *</label>
+                <div class="file-drop" id="drop-${task.id}">
+                  <input type="file" name="image" accept="image/*" required onchange="handleFile(this, ${task.id})">
+                  <div class="file-drop-text"><strong>click to upload</strong> or drag and drop<br><span style="color: var(--text-muted); font-size: 11px;">PNG, JPG, GIF up to 10MB</span></div>
+                  <div class="file-name" id="filename-${task.id}"></div>
+                  <img class="file-preview" id="preview-${task.id}" style="display: none;">
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>wallet_address *</label>
+                  <div class="wallet-input-group">
+                    <input type="text" name="wallet" placeholder="your solana address" required value="${connectedWallet || ''}">
+                    <button type="button" class="paste-btn" onclick="pasteWallet(this)">paste</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>payout_currency</label>
+                  <select name="currency">
+                    <option value="SOL">SOL</option>
+                    <option value="USDC">USDC</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label>proof_link (optional)</label>
+                  <input type="url" name="proofLink" placeholder="https://twitter.com/... or https://youtube.com/...">
+                </div>
+                <div class="form-group full">
+                  <label>notes (optional)</label>
+                  <textarea name="proofText" placeholder="additional context about your submission..."></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn" id="submit-btn-${task.id}">submit_proof() -></button>
+              <div class="result-box" id="result-${task.id}"></div>
+            </form>
+          </div>
+        </div>
+      `).join('');
+
+      // Setup drag and drop
+      tasks.forEach(task => {
+        const drop = document.getElementById(`drop-${task.id}`);
+        drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+        drop.addEventListener('drop', e => {
+          e.preventDefault();
+          drop.classList.remove('dragover');
+          if (e.dataTransfer.files.length) {
+            const input = drop.querySelector('input');
+            input.files = e.dataTransfer.files;
+            handleFile(input, task.id);
+          }
+        });
+      });
+    }
+
+    async function pasteWallet(btn) {
+      try {
+        const text = await navigator.clipboard.readText();
+        btn.parentElement.querySelector('input').value = text;
+      } catch (err) {
+        console.log('Paste failed:', err);
+      }
+    }
+
+    function handleFile(input, taskId) {
+      const file = input.files[0];
+      if (file) {
+        document.getElementById(`filename-${taskId}`).textContent = file.name;
+        document.getElementById(`drop-${taskId}`).classList.add('has-file');
+        
+        // Show preview
+        const preview = document.getElementById(`preview-${taskId}`);
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.src = e.target.result;
+          preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function toggleTask(id) {
+      const row = document.querySelector(`.task-row[data-id="${id}"]`);
+      const wasExpanded = row.classList.contains('expanded');
+      document.querySelectorAll('.task-row').forEach(r => r.classList.remove('expanded'));
+      if (!wasExpanded) row.classList.add('expanded');
+    }
+
+    let processingInterval = null;
+
+    function showProcessing() {
+      const overlay = document.getElementById('processingOverlay');
+      overlay.classList.add('active');
+      
+      // Start countdown timer (3 minutes)
+      let seconds = 180;
+      const timerEl = document.getElementById('processingTimer');
+      
+      processingInterval = setInterval(() => {
+        seconds--;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        timerEl.textContent = `${mins}:${String(secs).padStart(2, '0')}`;
+        
+        if (seconds <= 0) {
+          clearInterval(processingInterval);
+        }
+      }, 1000);
+    }
+
+    function hideProcessing() {
+      document.getElementById('processingOverlay').classList.remove('active');
+      if (processingInterval) {
+        clearInterval(processingInterval);
+        processingInterval = null;
+      }
+    }
+
+    function showSuccess(data, wallet) {
+      hideProcessing();
+      
+      document.getElementById('successReason').textContent = data.reason;
+      document.getElementById('successReward').textContent = data.reward + ' SOL';
+      document.getElementById('successWallet').textContent = wallet.slice(0, 8) + '...' + wallet.slice(-8);
+      
+      const txLink = document.getElementById('successTxLink');
+      if (data.txSignature) {
+        txLink.href = `https://solscan.io/tx/${data.txSignature}`;
+        txLink.style.display = 'inline';
+      } else {
+        txLink.style.display = 'none';
+      }
+      
+      document.getElementById('successModal').classList.add('active');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.remove('active');
+    }
+
+    async function submitTask(e, jobId) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
+      const resultBox = document.getElementById(`result-${jobId}`);
+      const wallet = form.querySelector('input[name="wallet"]').value;
+      
+      // Validate
+      const imageInput = form.querySelector('input[name="image"]');
+      if (!imageInput.files.length) {
+        resultBox.className = 'result-box error';
+        resultBox.textContent = 'error: please upload proof image';
+        return;
+      }
+      
+      if (!wallet || wallet.length < 32) {
+        resultBox.className = 'result-box error';
+        resultBox.textContent = 'error: please enter a valid wallet address';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'uploading...';
+      resultBox.className = 'result-box';
+
+      const formData = new FormData(form);
+      formData.append('jobId', jobId);
+
+      // Show processing overlay
+      showProcessing();
+
+      try {
+        const res = await fetch('/api/submit', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        hideProcessing();
+
+        if (data.approved) {
+          showSuccess(data, wallet);
+          resultBox.className = 'result-box success';
+          resultBox.innerHTML = `<strong>APPROVED</strong> // ${data.reason}<br>reward: ${data.reward} SOL${data.txSignature ? `<br><a href="https://solscan.io/tx/${data.txSignature}" target="_blank">view_tx()</a>` : ''}`;
+        } else {
+          resultBox.className = 'result-box error';
+          resultBox.innerHTML = `<strong>REJECTED</strong> // ${data.reason}`;
+        }
+      } catch (err) {
+        hideProcessing();
+        resultBox.className = 'result-box error';
+        resultBox.textContent = 'error: submission failed - please try again';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'submit_proof() ->';
+    }
+
+    // Init
+    loadTasks();
+    checkWallet();
+  </script>
+</body>
+</html>
